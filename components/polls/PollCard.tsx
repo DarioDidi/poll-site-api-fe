@@ -9,19 +9,19 @@ interface PollCardProps {
 }
 
 const PollCard: React.FC<PollCardProps> = ({ poll }) => {
-  const formattedDate = new Date(poll.createdAt).toLocaleDateString('en-US', {
+  const formattedDate = new Date(poll.created_at).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
   });
 
-  const [creator, setCreator] = useState<PollsUser | null>(null)
+  const [creator_email, setcreator_email] = useState<PollsUser | null>(null)
   useEffect(() => {
-    if (poll.creator) {
-      const creator = Array.isArray(poll.creator)
-        ? poll.creator[0]
-        : poll.creator;
-      setCreator(creator);
+    if (poll.creator_email) {
+      const creator_email = Array.isArray(poll.creator_email)
+        ? poll.creator_email[0]
+        : poll.creator_email;
+      setcreator_email(creator_email);
     }
   }, [poll])
 
@@ -35,7 +35,7 @@ const PollCard: React.FC<PollCardProps> = ({ poll }) => {
         <div className="flex items-center text-gray-500 mb-4">
           <FaUser className="mr-2" />
           <span className="text-sm">
-            {poll.isAnonymous ? 'Anonymous poll' : `By ${creator ? creator.email : ""}`}
+            {poll.is_anonymous ? 'Anonymous poll' : `By ${creator_email ? creator_email.email : ""}`}
           </span>
         </div>
 
@@ -76,7 +76,7 @@ const PollCard: React.FC<PollCardProps> = ({ poll }) => {
         <div className="flex justify-between items-center">
           <div className="flex items-center text-gray-600">
             <FaVoteYea className="mr-1" />
-            <span className="text-sm">{poll.totalVotes} votes</span>
+            <span className="text-sm">{poll.total_votes} votes</span>
           </div>
 
           <Link href={`/polls/${poll.id}`} passHref>

@@ -1,3 +1,4 @@
+//polls/[id]/page.tsx
 'use client'
 
 import PollChart from "@/components/charts/PiePolls";
@@ -5,13 +6,13 @@ import Button from "@/components/common/Button";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import DeleteConfirmation from "@/components/polls/DeleteModal";
 import { fetchPollById } from "@/lib/services/polls";
-import { createClient } from "@/lib/supabase/client";
 import { Poll, PollsUser } from "@/lib/types";
 import { calcExpiry } from "@/lib/utils";
-import { User } from "@supabase/supabase-js";
 import { useRouter } from "next/navigation"
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from "react";
+import { apiClient } from "@/lib/api-client";
+
 
 const PollPage = () => {
 	const router = useRouter();
@@ -20,9 +21,10 @@ const PollPage = () => {
 	const [poll, setPoll] = useState<Poll | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const [user, setUser] = useState<User | null>(null);
+	const [user, setUser] = useState<PollsUser | null>(null);
 	const [isModalOpen, setModalOpen] = useState<boolean>(false);
 	const [creator, setCreator] = useState<PollsUser | null>(null)
+
 
 	useEffect(() => {
 		if (poll?.creator) {
@@ -35,14 +37,13 @@ const PollPage = () => {
 
 	//fetch a poll by id
 	useEffect(() => {
-		const supabase = createClient()
+		const pollClient = apiClient()
 		if (!id) return;
 		const fetchPoll = async () => {
 			try {
 				setLoading(true);
-				const currPoll = await fetchPollById(id);
-				const { data: { user } } = await supabase.auth.getUser();
-				setPoll(currPoll)
+				const currPoll = await apiClient.getPollById(id);
+				setPoll(currPoll.data)
 				setUser(user);
 			} catch (err) {
 				setError(err.message);
@@ -75,6 +76,15 @@ const PollPage = () => {
 		};
 	}, [id]);
 
+	//useEffect(() => {
+	//	const unsubscribe = subscribeToPoll(id, (data: Poll) => {
+	//		if (data.type === 'vote_cast') {
+	//			setPoll(data.results);
+	//		}
+	//	});
+
+	//	return unsubscribe;
+	//}, [id, subscribeToPoll]);
 	const handleDelete = async (useId: string) => {
 		const supabase = createClient();
 		const { error } = await supabase

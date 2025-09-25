@@ -41,7 +41,7 @@ const PollList = () => {
         try {
           const fromDate = new Date(dateFilter.from).setHours(0, 0, 0, 0);;
           const toDate = new Date(dateFilter.to).setHours(0, 0, 0, 0);;
-          const pollCreated = new Date(p.createdAt).setHours(0, 0, 0, 0);;
+          const pollCreated = new Date(p.created_at).setHours(0, 0, 0, 0);;
           console.log("from:", fromDate, "to:", toDate, "created:", pollCreated)
           return pollCreated >= fromDate && pollCreated <= toDate;
         } catch {
